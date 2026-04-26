@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formex — Student Onboarding Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--navy:#1B3A5C;--navy-deep:#0F2235;--navy-mid:#244d78;--navy-light:#2d6098;
+--gold:#C9A84C;--gold-light:#E2C97A;--gold-pale:#F5EDD3;--gold-deep:#9E7E2F;
+--cream:#FAF7F0;--white:#FFFFFF;
+--red:#C0392B;--green:#1A6B3A;--orange:#B5621A;
+--text-primary:#0F2235;--text-secondary:#3a5572;--text-muted:#7a9ab8;
+--border:#dde4ec;--border-focus:#C9A84C;
+--font-display:'Cormorant Garamond',Georgia,serif;
+--font-body:'DM Sans',system-ui,sans-serif;
+--font-mono:'DM Mono',monospace;
+--r:8px;--r-lg:14px;--r-xl:20px;
+}
+html,body{min-height:100%;font-family:var(--font-body);background:var(--cream);color:var(--text-primary);font-size:15px;line-height:1.6}
+body{padding:0;margin:0;overflow-x:hidden}
+
+/* --- HEADER --- */
+.site-header{background:var(--navy-deep);padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:2px solid var(--gold)}
+.header-brand{display:flex;align-items:center;gap:12px}
+.header-crest{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);overflow:hidden;flex-shrink:0;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.header-crest svg{width:22px;height:22px}
+.header-wordmark{font-family:var(--font-display);font-size:1.1rem;font-weight:500;color:var(--white);letter-spacing:.04em}
+.header-wordmark span{color:var(--gold)}
+.header-nav-steps{display:flex;align-items:center;gap:6px}
+.header-step{font-size:11px;font-family:var(--font-mono);color:rgba(255,255,255,.4);letter-spacing:.06em;padding:3px 8px;border-radius:100px;transition:all .2s;cursor:pointer;border:1px solid transparent}
+.header-step.active{color:var(--gold);border-color:rgba(201,168,76,.35);background:rgba(201,168,76,.08)}
+.header-step.done{color:rgba(255,255,255,.65)}
+@media(max-width:760px){.header-nav-steps{display:none}}
+
+/* --- HERO BAND --- */
+.hero-band{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,var(--navy-deep) 100%);padding:3rem 2.5rem 2.8rem;position:relative;overflow:hidden}
+.hero-band::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C9A84C' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero-band::after{content:'';position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;border:1.5px solid rgba(201,168,76,.15)}
+.hero-inner{position:relative;max-width:900px;margin:0 auto}
+.hero-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin-bottom:.8rem;opacity:.9}
+.hero-title{font-family:var(--font-display);font-size:2.6rem;font-weight:600;color:var(--white);line-height:1.15;margin-bottom:.6rem}
+.hero-title em{color:var(--gold-light);font-style:italic}
+.hero-sub{font-size:.9rem;color:rgba(255,255,255,.65);max-width:520px;line-height:1.7}
+
+/* --- PROGRESS STRIP --- */
+.progress-strip{background:var(--white);border-bottom:1px solid var(--border);padding:.85rem 2.5rem;position:sticky;top:0;z-index:50}
+.progress-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:0}
+.step-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;position:relative;cursor:pointer}
+.step-node:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:1px;background:var(--border);z-index:0}
+.step-node.done::after,.step-node.active::after{background:var(--gold)}
+.step-circle{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;font-family:var(--font-mono);color:var(--text-muted);position:relative;z-index:1;transition:all .25s}
+.step-node.active .step-circle{border-color:var(--gold);background:var(--gold);color:var(--navy-deep);font-weight:600}
+.step-node.done .step-circle{border-color:var(--gold);background:var(--gold-pale);color:var(--gold-deep)}
+.step-label{font-size:10.5px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:.04em;text-align:center;white-space:nowrap}
+.step-node.active .step-label{color:var(--gold-deep);font-weight:500}
+
+/* --- MAIN LAYOUT --- */
+.main{max-width:900px;margin:0 auto;padding:2rem 2.5rem 3rem;display:flex;flex-direction:column;gap:1.5rem}
+@media(max-width:760px){.main{padding:1.5rem 1.25rem 3rem}}
+
+/* --- FORM CARD --- */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 2px 24px rgba(15,34,53,.06)}
+.form-section-header{padding:1.4rem 1.8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.section-icon{width:36px;height:36px;border-radius:var(--r);background:var(--gold-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.section-icon svg{width:18px;height:18px;stroke:var(--gold-deep);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.section-title{font-family:var(--font-display);font-size:1.25rem;font-weight:600;color:var(--navy)}
+.section-subtitle{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:.04em;margin-top:1px}
+.form-body{padding:1.8rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.span-2{grid-column:1/-1}
+
+/* --- FIELD --- */
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:500;color:var(--text-secondary);letter-spacing:.03em;font-family:var(--font-mono);display:flex;align-items:center;gap:6px}
+.label-req{color:var(--gold-deep)}
+.field-wrap{position:relative}
+.field-input{width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r);padding:0 42px 0 14px;font-family:var(--font-body);font-size:14px;color:var(--text-primary);background:var(--white);outline:none;transition:border-color .18s,background .18s;appearance:none}
+.field-input:focus{border-color:var(--gold);background:#fffdf8}
+.field-input.err{border-color:var(--red);background:#fdf7f7}
+.field-input.ok{border-color:var(--green);background:#f7fdf9}
+.field-textarea{height:auto;min-height:90px;padding:12px 42px 12px 14px;resize:vertical;line-height:1.6}
+.field-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;transition:opacity .2s}
+.field-icon svg{width:16px;height:16px}
+.field-icon.idle svg{stroke:var(--text-muted);fill:none;stroke-width:1.6;stroke-linecap:round}
+.field-icon.ok svg{stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.field-icon.err svg{stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round}
+.field-msg{font-size:11.5px;font-family:var(--font-mono);min-height:16px;line-height:1.4;display:flex;align-items:flex-start;gap:4px}
+.field-msg.err{color:var(--red)}
+.field-msg.ok{color:var(--green)}
+.field-msg.hint{color:var(--text-muted)}
+.field-regex{margin-top:3px;font-size:10px;font-family:var(--font-mono);color:var(--text-muted);letter-spacing:.02em;word-break:break-all;padding:4px 8px;background:rgba(27,58,92,.04);border-radius:4px;border-left:2px solid var(--gold);opacity:0;transition:opacity .2s;line-height:1.5}
+.field-input:focus~.field-regex,.field-wrap:focus-within .field-regex{opacity:1}
+
+/* --- SELECT --- */
+.field-select{width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r);padding:0 38px 0 14px;font-family:var(--font-body);font-size:14px;color:var(--text-primary);background:var(--white);outline:none;appearance:none;transition:border-color .18s;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a9ab8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.field-select:focus{border-color:var(--gold);background-color:#fffdf8}
+.field-select.err{border-color:var(--red)}
+.field-select.ok{border-color:var(--green)}
+
+/* --- STRENGTH BAR --- */
+.strength-wrap{margin-top:6px}
+.strength-bar{display:flex;gap:3px;margin-bottom:4px}
+.strength-seg{flex:1;height:3px;border-radius:2px;background:var(--border);transition:background .3s}
+.strength-label{font-size:11px;font-family:var(--font-mono);color:var(--text-muted);text-align:right}
+
+/* --- SECTION DIVIDER --- */
+.section-sep{border:none;border-top:1px solid var(--border);margin:1.6rem 0}
+
+/* --- ACTIONS --- */
+.form-actions{padding:1.2rem 1.8rem;background:var(--cream);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 1.5rem;height:42px;border-radius:var(--r);font-family:var(--font-body);font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .18s;outline:none}
+.btn-primary{background:var(--navy);color:var(--white);border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-mid);border-color:var(--navy-mid)}
+.btn-primary:active{transform:scale(.98)}
+.btn-secondary{background:transparent;color:var(--text-secondary);border-color:var(--border)}
+.btn-secondary:hover{background:var(--cream);border-color:var(--text-muted)}
+.btn-gold{background:var(--gold);color:var(--navy-deep);border-color:var(--gold);font-weight:600}
+.btn-gold:hover{background:var(--gold-light)}
+.btn-gold:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- SIDEBAR PANEL (validator state) --- */
+.validator-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.vp-head{padding:.9rem 1.1rem;background:var(--navy-deep);display:flex;align-items:center;gap:8px}
+.vp-head-icon{width:24px;height:24px;border-radius:50%;background:rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vp-head-icon svg{width:12px;height:12px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vp-head-title{font-family:var(--font-display);font-size:1rem;font-weight:500;color:var(--white)}
+.vp-body{padding:.9rem 1.1rem}
+.val-row{display:flex;flex-direction:column;gap:.55rem}
+.val-item{display:flex;flex-direction:column;gap:3px}
+.val-name{font-size:11.5px;font-weight:500;color:var(--text-secondary);font-family:var(--font-mono)}
+.val-regex{font-size:10px;font-family:var(--font-mono);color:var(--text-muted);word-break:break-all;padding:3px 7px;background:rgba(27,58,92,.04);border-radius:4px;border-left:2px solid var(--gold-light)}
+.val-status{font-size:10px;font-family:var(--font-mono);padding:2px 7px;border-radius:3px;display:inline-block}
+.status-idle{background:rgba(27,58,92,.06);color:var(--text-muted)}
+.status-ok{background:rgba(26,107,58,.1);color:var(--green)}
+.status-err{background:rgba(192,57,43,.1);color:var(--red)}
+
+/* --- REGEX LEGEND CARD --- */
+.legend-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.legend-head{padding:.9rem 1.1rem;background:var(--navy-deep);display:flex;align-items:center;gap:8px}
+.legend-head-title{font-family:var(--font-display);font-size:1rem;font-weight:500;color:var(--white)}
+.legend-head-icon{width:24px;height:24px;border-radius:50%;background:rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.legend-head-icon svg{width:12px;height:12px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.legend-body{padding:.9rem 1.1rem}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.legend-item{display:flex;align-items:flex-start;gap:7px;padding:.4rem .5rem;background:rgba(27,58,92,.03);border-radius:5px}
+.legend-token{font-size:10px;font-family:var(--font-mono);padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap;flex-shrink:0;line-height:1.5}
+.legend-desc{font-size:10.5px;font-family:var(--font-mono);color:var(--text-secondary);line-height:1.4}
+.token-anchor{background:#e8f0fa;border-color:#b5d4f4;color:#0C447C}
+.token-class{background:#faeee2;border-color:#f5c4b3;color:#993c1d}
+.token-quant{background:#e8f9e2;border-color:#c0dd97;color:#3B6D11}
+.token-group{background:#f3eafc;border-color:#d4b3ef;color:#534AB7}
+.token-special{background:#fff8e1;border-color:#fac775;color:#854F0B}
+
+/* --- COMPLETION STRIP (below form) --- */
+.completion-strip{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.2rem 1.6rem}
+.completion-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.completion-label{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:8px}
+.completion-label svg{width:18px;height:18px;stroke:var(--gold-deep);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.completion-count{font-size:13px;font-weight:500;font-family:var(--font-mono);color:var(--navy)}
+.completion-bar-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:.5rem}
+.completion-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));border-radius:4px;transition:width .4s ease}
+.completion-pct{font-size:11px;font-family:var(--font-mono);color:var(--text-muted)}
+
+/* --- TWO-COLUMN LOWER PANEL --- */
+.lower-panels{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:760px){.lower-panels{grid-template-columns:1fr}}
+
+/* --- TOAST --- */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;pointer-events:none}
+.toast-msg{background:var(--navy-deep);color:var(--white);border-left:3px solid var(--gold);padding:.75rem 1.2rem;border-radius:var(--r);font-size:13px;font-family:var(--font-mono);margin-top:.5rem;opacity:0;transform:translateY(8px);transition:all .25s}
+.toast-msg.show{opacity:1;transform:translateY(0);pointer-events:all}
+.toast-msg.success{border-left-color:#1A6B3A}
+.toast-msg.error{border-left-color:var(--red)}
+
+/* --- ANIMATIONS --- */
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.form-card,.completion-strip,.lower-panels>*{animation:fadein .4s ease both}
+.lower-panels>*:nth-child(2){animation-delay:.07s}
+.field{animation:fadein .3s ease both}
+
+/* --- LOADING SPINNER --- */
+#page-loader{position:fixed;inset:0;background:rgba(15,34,53,.55);z-index:9998;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+#page-loader.hidden{opacity:0;pointer-events:none}
+.spinner-ring{width:48px;height:48px;border:4px solid rgba(201,168,76,.25);border-top-color:var(--gold);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* =====================================================
+   RESPONSIVE / MOBILE FIXES
+   ===================================================== */
+
+/* Prevent horizontal scroll globally */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Hero band: scale padding on small screens */
+@media (max-width: 768px) {
+  .hero-band {
+    padding: 2rem 1.25rem 2rem;
+  }
+  .hero-title {
+    font-size: 1.9rem;
+  }
+  .hero-sub {
+    font-size: .85rem;
+  }
+}
+
+/* Progress strip: smaller labels on mobile */
+@media (max-width: 480px) {
+  .progress-strip {
+    padding: .65rem 1rem;
+  }
+  .step-label {
+    font-size: 9px;
+  }
+  .step-circle {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+}
+
+/* Main container: fluid width, safe padding */
+.main {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: 1.25rem 1rem 3rem;
+    gap: 1rem;
+  }
+
+  /* Form actions: stack on very small screens */
+  .form-actions {
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  /* Buttons: full-width on mobile for easy tapping */
+  .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  /* Form body padding */
+  .form-body {
+    padding: 1.25rem 1rem;
+  }
+
+  /* Section header padding */
+  .form-section-header {
+    padding: 1rem 1.25rem;
+  }
+
+  /* Inputs: ensure full width, no overflow */
+  .field-input,
+  .field-select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+
+  /* Completion strip */
+  .completion-strip {
+    padding: 1rem 1.1rem;
+  }
+  .completion-top {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  /* Validator + legend panels: stack vertically */
+  .lower-panels {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* Legend grid: single column on very small screens */
+  .legend-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Toast: full width bottom bar on mobile */
+  #toast {
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  /* Review grid text wrapping */
+  #review-grid > div {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-title {
+    font-size: 1.55rem;
+  }
+  .section-title {
+    font-size: 1.1rem;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .span-2 {
+    grid-column: 1;
+  }
+}
+
+/* Long text inside inputs: wrap, don't overflow */
+.field-input, .field-select, .field-textarea {
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Ensure site header doesn't cause overflow */
+.site-header {
+  padding: 0 1.25rem;
+}
+@media (min-width: 600px) {
+  .site-header {
+    padding: 0 2rem;
+  }
+}
+
+
+.pwd-wrap{position:relative}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:color .15s;z-index:2}
+.eye-btn:hover{color:var(--navy)}
+.eye-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pwd-wrap .field-icon{right:36px}
+</style>
+</head>
+<body>
+
+<!-- LOADING SPINNER -->
+<div id="page-loader"><div class="spinner-ring"></div></div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-brand">
+    <div class="header-crest" style="border:none;background:transparent;width:40px;height:40px;">
+      <img src="data:image/png;base64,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" alt="Formex logo" style="width:100%;height:100%;object-fit:contain;border-radius:4px;">
+    </div>
+    <div>
+      <div class="header-wordmark"><span>Formex</span></div>
+    </div>
+  </div>
+  <nav class="header-nav-steps" id="header-nav">
+    <span class="header-step active" data-step="0" onclick="goStep(0)">Personal</span>
+    <span class="header-step" data-step="1" onclick="goStep(1)">Academic</span>
+    <span class="header-step" data-step="2" onclick="goStep(2)">Contact</span>
+    <span class="header-step" data-step="3" onclick="goStep(3)">Security</span>
+    <span class="header-step" data-step="4" onclick="goStep(4)">Review</span>
+  </nav>
+</header>
+
+<!-- HERO BAND -->
+<div class="hero-band">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Formex · Student Onboarding</div>
+    <h1 class="hero-title">New Student<br><em>Information Portal</em></h1>
+    <p class="hero-sub">Welcome! As a newly admitted student, please complete all five sections below to submit your details. All inputs are validated in real-time.</p>
+  </div>
+</div>
+
+<!-- PROGRESS STRIP -->
+<div class="progress-strip">
+  <div class="progress-inner" id="step-nav">
+    <div class="step-node active" data-step="0" onclick="goStep(0)">
+      <div class="step-circle">1</div>
+      <div class="step-label">Personal</div>
+    </div>
+    <div class="step-node" data-step="1" onclick="goStep(1)">
+      <div class="step-circle">2</div>
+      <div class="step-label">Academic</div>
+    </div>
+    <div class="step-node" data-step="2" onclick="goStep(2)">
+      <div class="step-circle">3</div>
+      <div class="step-label">Contact</div>
+    </div>
+    <div class="step-node" data-step="3" onclick="goStep(3)">
+      <div class="step-circle">4</div>
+      <div class="step-label">Security</div>
+    </div>
+    <div class="step-node" data-step="4" onclick="goStep(4)">
+      <div class="step-circle">5</div>
+      <div class="step-label">Review</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- FORM CARD -->
+  <div class="form-card" id="form-card">
+
+    <!-- Step 0: Personal -->
+    <div class="step-panel" id="panel-0">
+      <div class="form-section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Personal Information</div>
+          <div class="section-subtitle">Full legal name · Date of birth · Gender</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">First Name <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_firstname" type="text" placeholder="Arjun" autocomplete="off">
+              <div class="field-icon idle" id="fi_firstname"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+              <div class="field-regex" id="fr_firstname"></div>
+            </div>
+            <div class="field-msg hint" id="fm_firstname">2–40 alphabetic characters, hyphens allowed</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Last Name <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_lastname" type="text" placeholder="Sharma" autocomplete="off">
+              <div class="field-icon idle" id="fi_lastname"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_lastname">2–40 alphabetic characters</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Date of Birth <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_dob" type="text" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+              <div class="field-icon idle" id="fi_dob"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_dob">Format: DD/MM/YYYY — must be 16–35 years old</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Gender <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <select class="field-select" id="f_gender">
+                <option value="">— Select gender —</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other / Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field-msg hint" id="fm_gender"></div>
+          </div>
+          <div class="field span-2">
+            <label class="field-label">Aadhaar Number <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_aadhaar" type="text" placeholder="1234 5678 9012" maxlength="14" autocomplete="off">
+              <div class="field-icon idle" id="fi_aadhaar"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_aadhaar">12-digit government ID, spaces optional (e.g. 1234 5678 9012)</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <span style="font-size:12px;font-family:var(--font-mono);color:var(--text-muted)">Step 1 of 5</span>
+        <button class="btn btn-gold" onclick="nextStep()">Continue <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Step 1: Academic -->
+    <div class="step-panel" id="panel-1" style="display:none">
+      <div class="form-section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Academic Details</div>
+          <div class="section-subtitle">Programme · Roll number · Enrollment year</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Department <span class="label-req">*</span></label>
+            <select class="field-select" id="f_dept" onchange="onDeptChange()">
+              <option value="">— Select department —</option>
+              <option value="PHARM">Pharmacy</option>
+              <option value="CSE">CSE</option>
+              <option value="CSEAIML">CSE AIML</option>
+              <option value="CSDS">CS DS</option>
+              <option value="ECE">ECE</option>
+              <option value="ME">Mechanical</option>
+              <option value="CE">Civil</option>
+              <option value="IT">IT (Information Technology)</option>
+            </select>
+            <div class="field-msg hint" id="fm_dept"></div>
+          </div>
+          <div class="field">
+            <label class="field-label">Programme <span class="label-req">*</span></label>
+            <select class="field-select" id="f_prog" onchange="validateSelect('prog')">
+              <option value="">— Select department first —</option>
+            </select>
+            <div class="field-msg hint" id="fm_prog"></div>
+          </div>
+          <div class="field">
+            <label class="field-label">Roll Number <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_roll" type="text" placeholder="JSSN2024CSE001" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+              <div class="field-icon idle" id="fi_roll"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_roll">Format: JSSN + year + dept code (CSE/AIML/DS/ECE/MECH/CIV/PHARM/IT) + 3 digits</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Enrollment Year <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_year" type="text" placeholder="Auto-filled from roll number" maxlength="4" autocomplete="off" readonly style="background:rgba(27,58,92,.04);cursor:not-allowed;color:var(--text-secondary)">
+              <div class="field-icon idle" id="fi_year"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_year">Derived automatically from roll number</div>
+          </div>
+          <div class="field span-2">
+            <label class="field-label">Previous Institution Name</label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_prev" type="text" placeholder="Delhi Public School, New Delhi" autocomplete="off">
+              <div class="field-icon idle" id="fi_prev"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_prev">Letters, spaces, commas and hyphens — 2 to 80 characters</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="prevStep()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+        <button class="btn btn-gold" onclick="nextStep()">Continue <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Step 2: Contact -->
+    <div class="step-panel" id="panel-2" style="display:none">
+      <div class="form-section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Contact Information</div>
+          <div class="section-subtitle">Email · Phone · Address · Pincode</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="field-label">University Email <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_email" type="text" placeholder="arjun.sharma@jssuninoida.edu.in" autocomplete="off">
+              <div class="field-icon idle" id="fi_email"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_email">Must end in @jssuninoida.edu.in</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Mobile Number <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_phone" type="text" placeholder="+91 9876543210" maxlength="14" autocomplete="off">
+              <div class="field-icon idle" id="fi_phone"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_phone">Indian mobile: +91 followed by 10 digits</div>
+          </div>
+          <div class="field">
+            <label class="field-label">PIN Code <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_pin" type="text" placeholder="201301" maxlength="6" autocomplete="off">
+              <div class="field-icon idle" id="fi_pin"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_pin">6-digit Indian postal code</div>
+          </div>
+          <div class="field span-2">
+            <label class="field-label">Address Line <span class="label-req">*</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_addr" type="text" placeholder="B-14, Sector 62, Noida, Uttar Pradesh" autocomplete="off">
+              <div class="field-icon idle" id="fi_addr"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_addr">5–120 characters, alphanumeric + common punctuation</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="prevStep()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+        <button class="btn btn-gold" onclick="nextStep()">Continue <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Step 3: Security -->
+    <div class="step-panel" id="panel-3" style="display:none">
+      <div class="form-section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Security Credentials</div>
+          <div class="section-subtitle">Password · Confirm · Security hint</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="field-label">Create Password <span class="label-req">*</span></label>
+            <div class="field-wrap pwd-wrap">
+              <input class="field-input" id="f_pwd" type="password" placeholder="Min 8 chars, 1 upper, 1 digit, 1 symbol" autocomplete="new-password" style="padding-right:70px">
+              <div class="field-icon idle" id="fi_pwd"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <button type="button" class="eye-btn" id="eye_pwd" onclick="togglePwd('f_pwd','eye_pwd')" aria-label="Toggle password visibility">
+                <svg id="eye_pwd_icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="strength-wrap">
+              <div class="strength-bar" id="strength-bar">
+                <div class="strength-seg" id="sb0"></div>
+                <div class="strength-seg" id="sb1"></div>
+                <div class="strength-seg" id="sb2"></div>
+                <div class="strength-seg" id="sb3"></div>
+              </div>
+              <div class="strength-label" id="strength-label" style="color:var(--text-muted)">—</div>
+            </div>
+            <div class="field-msg hint" id="fm_pwd">≥8 chars · 1 uppercase · 1 lowercase · 1 digit · 1 symbol (@$!%*?&amp;)</div>
+          </div>
+          <div class="field span-2">
+            <label class="field-label">Confirm Password <span class="label-req">*</span></label>
+            <div class="field-wrap pwd-wrap">
+              <input class="field-input" id="f_cpwd" type="password" placeholder="Re-enter password" autocomplete="new-password" style="padding-right:70px">
+              <div class="field-icon idle" id="fi_cpwd"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <button type="button" class="eye-btn" id="eye_cpwd" onclick="togglePwd('f_cpwd','eye_cpwd')" aria-label="Toggle confirm password visibility">
+                <svg id="eye_cpwd_icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="field-msg hint" id="fm_cpwd">Must exactly match the password above</div>
+          </div>
+          <div class="field span-2">
+            <label class="field-label">Security Hint <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            <div class="field-wrap">
+              <input class="field-input" id="f_hint" type="text" placeholder="e.g. My first pet's name" maxlength="60" autocomplete="off">
+              <div class="field-icon idle" id="fi_hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            </div>
+            <div class="field-msg hint" id="fm_hint">3–60 alphanumeric characters and spaces</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="prevStep()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+        <button class="btn btn-gold" onclick="nextStep()">Review &amp; Submit <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Step 4: Review -->
+    <div class="step-panel" id="panel-4" style="display:none">
+      <div class="form-section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <div class="section-title">Review &amp; Submit</div>
+          <div class="section-subtitle">Verify all fields before final submission</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div id="review-grid" style="display:grid;gap:.6rem"></div>
+        <div style="margin-top:1.5rem;padding:1rem;background:var(--gold-pale);border-radius:var(--r);border:1px solid rgba(201,168,76,.4)">
+          <div style="font-size:12px;font-family:var(--font-mono);color:var(--gold-deep);font-weight:500;margin-bottom:.4rem;letter-spacing:.04em">VALIDATION SUMMARY</div>
+          <div id="review-summary" style="font-size:13px;color:var(--text-secondary);line-height:1.7"></div>
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:10px;margin-top:1rem;cursor:pointer;font-size:13px;color:var(--text-secondary)">
+          <input type="checkbox" id="f_consent" style="margin-top:3px;accent-color:var(--navy)">
+          <span>I confirm that the information provided is accurate. I consent to Formex and the institution storing and processing my data in accordance with the applicable privacy policy and the IT Act, 2000.</span>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="prevStep()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+        <button class="btn btn-gold" onclick="submitForm()" id="btn-submit">Submit Registration <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+
+  </div><!-- /#form-card -->
+
+  <!-- FORM COMPLETION BAR (below form) -->
+  <div class="completion-strip">
+    <div class="completion-top">
+      <div class="completion-label">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Form Completion
+      </div>
+      <span class="completion-count" id="score-count">0 / 14</span>
+    </div>
+    <div class="completion-bar-track">
+      <div class="completion-bar-fill" id="score-bar"></div>
+    </div>
+    <div class="completion-pct" id="score-pct">0% complete — fill in required fields to progress</div>
+  </div>
+
+  <!-- LOWER PANELS: Field Validator Status + Regex Legend -->
+  <div class="lower-panels">
+
+    <!-- Field Validator Status -->
+    <div class="validator-panel">
+      <div class="vp-head">
+        <div class="vp-head-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+        <div class="vp-head-title">Field Validation Status</div>
+      </div>
+      <div class="vp-body">
+        <div class="val-row" id="fsm-monitor"></div>
+      </div>
+    </div>
+
+    <!-- Regex Token Legend -->
+    <div class="legend-card">
+      <div class="legend-head">
+        <div class="legend-head-icon"><svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>
+        <div class="legend-head-title">Regex Symbol Guide</div>
+      </div>
+      <div class="legend-body">
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="legend-token token-anchor">^</span>
+            <span class="legend-desc">Start of string</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-anchor">$</span>
+            <span class="legend-desc">End of string</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-class">[a-z]</span>
+            <span class="legend-desc">Lowercase letters</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-class">[A-Z]</span>
+            <span class="legend-desc">Uppercase letters</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-special">\d</span>
+            <span class="legend-desc">Digit (0–9)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-special">\w</span>
+            <span class="legend-desc">Word character</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-special">\s</span>
+            <span class="legend-desc">Whitespace</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-quant">+</span>
+            <span class="legend-desc">One or more</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-quant">*</span>
+            <span class="legend-desc">Zero or more</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-quant">{n,m}</span>
+            <span class="legend-desc">Range n to m</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-group">( )</span>
+            <span class="legend-desc">Grouping</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-token token-group">|</span>
+            <span class="legend-desc">Alternation (OR)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.lower-panels -->
+
+</div><!-- /.main -->
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   VALIDATORS — regex patterns + messages
+   ===================================================== */
+const VALIDATORS = {
+  firstname: {
+    re: /^[A-Za-z][A-Za-z\- ]{1,39}$/,
+    pattern: "^[A-Za-z][A-Za-z\\- ]{1,39}$",
+    ok: "✔ Input matches pattern ^[A-Za-z][A-Za-z\\- ]{1,39}$ → valid first name",
+    err: "✘ Pattern requires 2–40 letters only, hyphens/spaces allowed",
+    label: "First Name"
+  },
+  lastname: {
+    re: /^[A-Za-z][A-Za-z\- ]{1,39}$/,
+    pattern: "^[A-Za-z][A-Za-z\\- ]{1,39}$",
+    ok: "✔ Input matches pattern ^[A-Za-z][A-Za-z\\- ]{1,39}$ → valid last name",
+    err: "✘ Pattern requires 2–40 letters only",
+    label: "Last Name"
+  },
+  dob: {
+    re: /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(19[89]\d|200\d|201[0-9]|202[0-5])$/,
+    pattern: "^(0[1-9]|[12]\\d|3[01])\\/(0[1-9]|1[0-2])\\/(19[89]\\d|200\\d|201[0-9]|202[0-5])$",
+    ok: "✔ Date matches DD/MM/YYYY pattern → valid",
+    err: "✘ Use DD/MM/YYYY format, year must be in valid range",
+    label: "Date of Birth"
+  },
+  aadhaar: {
+    re: /^\d{4}[\s]?\d{4}[\s]?\d{4}$/,
+    pattern: "^\\d{4}[\\s]?\\d{4}[\\s]?\\d{4}$",
+    ok: "✔ Input matches ^\\d{4}[\\s]?\\d{4}[\\s]?\\d{4}$ → valid Aadhaar",
+    err: "✘ Must be 12 digits (spaces optional) matching \\d{4} \\d{4} \\d{4}",
+    label: "Aadhaar"
+  },
+  roll: {
+    re: /^JSSN(201[89]|202[0-6])(CSE|ECE|MECH|CIV|PHARM|AIML|DS|IT)\d{3}$/,
+    pattern: "^JSSN(201[89]|202[0-6])(CSE|ECE|MECH|CIV|PHARM|AIML|DS|IT)\\d{3}$",
+    ok: "✔ Roll number matches JSSN+year+dept+\\d{3} pattern → valid",
+    err: "✘ Format: JSSNyyyyDEPT### e.g. JSSN2024CSE001",
+    label: "Roll Number"
+  },
+  // year is derived from roll number — no independent regex validation
+  year: {
+    re: null,
+    pattern: "derived from roll number",
+    ok: "✔ Year extracted from roll number",
+    err: "",
+    label: "Enrollment Year"
+  },
+  prev: {
+    re: /^[A-Za-z0-9 ,\-\.]{2,80}$/,
+    pattern: "^[A-Za-z0-9 ,\\-\\.]{2,80}$",
+    ok: "✔ Input matches pattern → valid institution name",
+    err: "✘ 2–80 alphanumeric characters + common punctuation",
+    label: "Previous Institution",
+    optional: true
+  },
+  email: {
+    re: /^[a-zA-Z0-9._%+\-]+@jssuninoida\.edu\.in$/,
+    pattern: "^[a-zA-Z0-9._%+\\-]+@jssuninoida\\.edu\\.in$",
+    ok: "✔ Input matches pattern → valid JSS University Noida email",
+    err: "✘ Must end in @jssuninoida.edu.in",
+    label: "Email"
+  },
+  phone: {
+    re: /^(\+91[\s\-]?)?[6-9]\d{9}$/,
+    pattern: "^(\\+91[\\s\\-]?)?[6-9]\\d{9}$",
+    ok: "✔ Input matches Indian mobile pattern → valid",
+    err: "✘ Indian mobile: +91 followed by 10 digits starting with 6–9",
+    label: "Mobile"
+  },
+  pin: {
+    re: /^[1-9][0-9]{5}$/,
+    pattern: "^[1-9][0-9]{5}$",
+    ok: "✔ Input matches ^[1-9][0-9]{5}$ → valid PIN code",
+    err: "✘ 6-digit PIN, cannot start with 0",
+    label: "PIN Code"
+  },
+  addr: {
+    re: /^[A-Za-z0-9 ,.\-\/\#]{5,120}$/,
+    pattern: "^[A-Za-z0-9 ,\\.\\-\\/\\#]{5,120}$",
+    ok: "✔ Input matches address pattern → valid",
+    err: "✘ 5–120 characters, alphanumeric + punctuation",
+    label: "Address"
+  },
+  pwd: {
+    re: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,64}$/,
+    pattern: "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,64}",
+    ok: "✔ Password satisfies all lookahead assertions → strong",
+    err: "✘ Need: uppercase, lowercase, digit, symbol (@$!%*?&), 8+ chars",
+    label: "Password"
+  },
+  cpwd: {
+    re: null,
+    pattern: "must match password field exactly",
+    ok: "✔ Both fields match → confirmed",
+    err: "✘ Passwords do not match",
+    label: "Confirm Password"
+  },
+  hint: {
+    re: /^[A-Za-z0-9 ]{3,60}$/,
+    pattern: "^[A-Za-z0-9 ]{3,60}$",
+    ok: "✔ Input matches ^[A-Za-z0-9 ]{3,60}$ → valid hint",
+    err: "✘ 3–60 alphanumeric characters and spaces only",
+    label: "Security Hint",
+    optional: true
+  }
+};
+
+const fieldMap = {
+  firstname:'f_firstname', lastname:'f_lastname', dob:'f_dob', aadhaar:'f_aadhaar',
+  roll:'f_roll', year:'f_year', prev:'f_prev',
+  email:'f_email', phone:'f_phone', pin:'f_pin', addr:'f_addr',
+  pwd:'f_pwd', cpwd:'f_cpwd', hint:'f_hint'
+};
+
+const fieldState = {};
+Object.keys(VALIDATORS).forEach(k => fieldState[k] = 'idle');
+
+/* =====================================================
+   DEPARTMENT → ROLL CODE MAPPING
+   ===================================================== */
+const DEPT_ROLL_CODE = {
+  'PHARM': 'PHARM',
+  'CSE':   'CSE',
+  'CSEAIML': 'AIML',
+  'CSDS':  'DS',
+  'ECE':   'ECE',
+  'ME':    'MECH',
+  'CE':    'CIV',
+  'IT':    'IT'
+};
+
+function extractRollDeptCode(rollVal) {
+  // Roll format: JSSNyyyyDEPT###
+  const m = rollVal.match(/^JSSN(?:201[89]|202[0-6])([A-Z]+)\d{3}$/);
+  return m ? m[1] : null;
+}
+
+function validateRollWithDept() {
+  const v = VALIDATORS['roll'];
+  const input = getEl('f_roll');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) {
+    setFieldState('roll', 'idle', '');
+    // Clear year when roll is empty
+    const yearEl = getEl('f_year');
+    if(yearEl){ yearEl.value = ''; setFieldState('year','idle','Derived automatically from roll number'); }
+    return;
+  }
+  // Check base regex
+  if (!v.re.test(val)) {
+    setFieldState('roll', 'err', v.err);
+    // Clear year when roll format is invalid
+    const yearEl = getEl('f_year');
+    if(yearEl && yearEl.value){ yearEl.value = ''; setFieldState('year','idle','Derived automatically from roll number'); }
+    return;
+  }
+  // Check dept match
+  const selectedDept = getEl('f_dept') ? getEl('f_dept').value : '';
+  if (selectedDept) {
+    const expectedCode = DEPT_ROLL_CODE[selectedDept];
+    const actualCode = extractRollDeptCode(val);
+    if (expectedCode && actualCode !== expectedCode) {
+      setFieldState('roll', 'err', `Roll number does not match selected department (expected code: ${expectedCode})`);
+      const yearEl = getEl('f_year');
+      if(yearEl){ yearEl.value = ''; setFieldState('year','idle','Derived automatically from roll number'); }
+      return;
+    }
+  }
+  // Roll is fully valid — extract and confirm year
+  setFieldState('roll', 'ok', v.ok);
+  const match = val.match(/^JSSN(\d{4})/);
+  const yearEl = getEl('f_year');
+  if(match && yearEl){
+    yearEl.value = match[1];
+    setFieldState('year', 'ok', '✔ Year extracted from roll number');
+  }
+}
+
+
+function onDeptChange(){
+  validateSelect('dept');
+  const dept = getEl('f_dept').value;
+  const progSel = getEl('f_prog');
+  progSel.innerHTML = '';
+
+  if(!dept){
+    progSel.innerHTML = '<option value="">— Select department first —</option>';
+    fieldState['prog'] = 'idle';
+    progSel.className = 'field-select';
+    updateScore();
+    // Re-validate roll if it has a value
+    if(getEl('f_roll') && getEl('f_roll').value) validateRollWithDept();
+    return;
+  }
+
+  let options = [];
+  if(dept === 'PHARM'){
+    options = [{ value:'BPharma', label:'B. Pharma' }];
+  } else {
+    options = [{ value:'BTech', label:'B. Tech' }];
+  }
+
+  progSel.innerHTML = '<option value="">— Select programme —</option>' +
+    options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+
+  // If only one option, auto-select it
+  if(options.length === 1){
+    progSel.value = options[0].value;
+    validateSelect('prog');
+  } else {
+    fieldState['prog'] = 'idle';
+    progSel.className = 'field-select';
+    updateScore();
+  }
+
+  // Re-validate roll number against newly selected department
+  if(getEl('f_roll') && getEl('f_roll').value) validateRollWithDept();
+}
+
+/* =====================================================
+   UTILITIES
+   ===================================================== */
+function getEl(id){ return document.getElementById(id); }
+
+function setFieldState(key, state, msg){
+  const v = VALIDATORS[key];
+  const input = getEl(fieldMap[key]);
+  const icon = getEl('fi_' + key);
+  const msgEl = getEl('fm_' + key);
+  if(!input) return;
+
+  input.classList.remove('err','ok');
+  if(icon){ icon.className = 'field-icon ' + state; }
+
+  const icons = {
+    ok: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    err: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    idle: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7a9ab8" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/></svg>'
+  };
+  if(icon) icon.innerHTML = icons[state] || icons.idle;
+
+  if(state === 'ok'){
+    input.classList.add('ok');
+    if(msgEl){ msgEl.className='field-msg ok'; msgEl.textContent = msg || v.ok; }
+  } else if(state === 'err'){
+    input.classList.add('err');
+    if(msgEl){ msgEl.className='field-msg err'; msgEl.textContent = msg || v.err; }
+  } else {
+    if(msgEl){ msgEl.className='field-msg hint'; msgEl.textContent = msg || ''; }
+  }
+
+  fieldState[key] = state;
+  updateFieldMonitor();
+  updateScore();
+}
+
+function validate(key){
+  const v = VALIDATORS[key];
+  const input = getEl(fieldMap[key]);
+  if(!input) return;
+  const val = input.value.trim();
+  if(!val){
+    setFieldState(key, 'idle', v.optional ? '(optional)' : '');
+    return;
+  }
+  if(key === 'cpwd'){
+    const pwd = getEl('f_pwd');
+    const match = pwd && val === pwd.value.trim();
+    setFieldState(key, match ? 'ok' : 'err');
+    return;
+  }
+  if(v.re){
+    setFieldState(key, v.re.test(val) ? 'ok' : 'err');
+  }
+}
+
+function validateSelect(key){
+  const el = getEl(fieldMap[key] || 'f_' + key);
+  if(!el) return;
+  const val = el.value;
+  el.className = 'field-select ' + (val ? 'ok' : '');
+  const msgEl = getEl('fm_' + key);
+  if(msgEl && val){ msgEl.className='field-msg ok'; msgEl.textContent='✔ Selected'; }
+  else if(msgEl){ msgEl.className='field-msg hint'; msgEl.textContent=''; }
+  fieldState[key] = val ? 'ok' : 'idle';
+  updateFieldMonitor();
+  updateScore();
+}
+
+/* =====================================================
+   FIELD MONITOR (sidebar)
+   ===================================================== */
+function updateFieldMonitor(){
+  const mon = getEl('fsm-monitor');
+  if(!mon) return;
+  const current = getCurrentStepKeys();
+  mon.innerHTML = current.map(key => {
+    const v = VALIDATORS[key];
+    const st = fieldState[key];
+    const stateClass = {idle:'status-idle', ok:'status-ok', err:'status-err'}[st] || 'status-idle';
+    const stateLabel = {idle:'Waiting for input', ok:'✔ Valid', err:'✘ Invalid'}[st];
+    return `<div class="val-item">
+      <div class="val-name">${v.label}</div>
+      <div class="val-regex">${v.pattern}</div>
+      <span class="val-status ${stateClass}">${stateLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+function getCurrentStepKeys(){
+  const steps = [
+    ['firstname','lastname','dob','aadhaar'],
+    ['roll','year','prev'],
+    ['email','phone','pin','addr'],
+    ['pwd','cpwd','hint']
+  ];
+  return steps[currentStep] || [];
+}
+
+/* =====================================================
+   SCORE / PROGRESS
+   ===================================================== */
+function updateScore(){
+  // Count required validator fields (text inputs)
+  const reqKeys = Object.keys(VALIDATORS).filter(k => !VALIDATORS[k].optional);
+  // Also count the 3 required selects: gender, dept, prog
+  const selectKeys = ['gender','dept','prog'];
+  const allTracked = [...reqKeys, ...selectKeys];
+  const total = allTracked.length;
+  const done = allTracked.filter(k => fieldState[k] === 'ok').length;
+  const pct = Math.round((done / total) * 100);
+  const el = getEl('score-count');
+  const bar = getEl('score-bar');
+  const pctEl = getEl('score-pct');
+  if(el) el.textContent = `${done} / ${total}`;
+  if(bar) bar.style.width = pct + '%';
+  if(pctEl){
+    if(pct === 100) pctEl.textContent = '100% complete — ready to submit!';
+    else if(pct === 0) pctEl.textContent = '0% complete — fill in required fields to progress';
+    else pctEl.textContent = `${pct}% complete`;
+  }
+}
+
+/* =====================================================
+   PASSWORD STRENGTH
+   ===================================================== */
+function updatePasswordStrength(){
+  const val = getEl('f_pwd').value;
+  let score = 0;
+  if(val.length >= 8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/\d/.test(val)) score++;
+  if(/[@$!%*?&]/.test(val)) score++;
+  const colors = ['#E24B4A','#EF9F27','#1D9E75','#0F6E56'];
+  const labels = ['Weak','Fair','Good','Strong'];
+  for(let i = 0; i < 4; i++){
+    const seg = getEl('sb'+i);
+    if(seg) seg.style.background = i < score ? colors[score-1] : 'var(--border)';
+  }
+  const lbl = getEl('strength-label');
+  if(lbl){
+    lbl.textContent = val.length ? labels[score-1] || '—' : '—';
+    lbl.style.color = val.length ? colors[score-1] : 'var(--text-muted)';
+  }
+  validate('pwd');
+  if(getEl('f_cpwd').value) validate('cpwd');
+}
+
+/* =====================================================
+   INPUT FORMATTERS
+   ===================================================== */
+function formatAadhaar(e){
+  let v = e.target.value.replace(/\D/g,'').slice(0,12);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+  validate('aadhaar');
+}
+function formatDOB(e){
+  let v = e.target.value.replace(/\D/g,'');
+  if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+  if(v.length > 5) v = v.slice(0,5) + '/' + v.slice(5,9);
+  e.target.value = v;
+  validate('dob');
+}
+function formatRoll(e){
+  e.target.value = e.target.value.toUpperCase();
+  validateRollWithDept();
+  // Enrollment year is always derived from roll — set or clear based on roll validity
+  const val = e.target.value;
+  const match = val.match(/^JSSN(\d{4})/);
+  const yearEl = getEl('f_year');
+  if(match && yearEl){
+    yearEl.value = match[1];
+    // Only mark year ok if roll itself is valid
+    if(fieldState['roll'] === 'ok'){
+      setFieldState('year', 'ok', '✔ Year extracted from roll number');
+    }
+  } else if(yearEl){
+    yearEl.value = '';
+    setFieldState('year', 'idle', 'Derived automatically from roll number');
+  }
+}
+
+/* =====================================================
+   STEP NAVIGATION
+   ===================================================== */
+let currentStep = 0;
+const STEP_KEYS = [
+  ['firstname','lastname','dob','aadhaar'],
+  ['roll','year','prev'],
+  ['email','phone','pin','addr'],
+  ['pwd','cpwd','hint'],
+  []
+];
+
+function goStep(n){
+  showSpinner();
+  setTimeout(() => {
+    document.querySelectorAll('.step-panel').forEach((p,i) => p.style.display = i===n ? '' : 'none');
+    document.querySelectorAll('.step-node').forEach((node, i) => {
+      node.className = 'step-node' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+    document.querySelectorAll('.header-step').forEach((s, i) => {
+      s.className = 'header-step' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+    currentStep = n;
+    updateFieldMonitor();
+    if(n === 4) buildReview();
+    hideSpinner();
+  }, 280);
+}
+
+function nextStep(){
+  const keys = STEP_KEYS[currentStep];
+  const req = keys.filter(k => !VALIDATORS[k].optional);
+  const allOk = req.every(k => fieldState[k] === 'ok');
+
+  // Check selects on academic step
+  const selects = { 1: ['dept','prog'] };
+  let selOk = true;
+  if(selects[currentStep]){
+    selects[currentStep].forEach(k => {
+      const el = getEl('f_'+k);
+      if(el && !el.value) selOk = false;
+    });
+  }
+
+  if(!allOk || !selOk){
+    req.forEach(k => { if(fieldState[k] !== 'ok') setFieldState(k, 'err'); });
+    if(selects[currentStep]){
+      selects[currentStep].forEach(k => {
+        const el = getEl('f_'+k);
+        if(el && !el.value) el.className = 'field-select err';
+      });
+    }
+    showToast('Please fix all required fields before continuing.', 'error');
+    return;
+  }
+  if(currentStep < 4) goStep(currentStep + 1);
+}
+
+function prevStep(){ if(currentStep > 0) goStep(currentStep - 1); }
+
+/* =====================================================
+   REVIEW PAGE
+   ===================================================== */
+function buildReview(){
+  const grid = getEl('review-grid');
+  const labels = {
+    firstname:'First Name', lastname:'Last Name', dob:'Date of Birth', aadhaar:'Aadhaar',
+    dept:'Department', prog:'Programme', roll:'Roll Number', year:'Enrollment Year',
+    email:'Email', phone:'Mobile', pin:'PIN', addr:'Address',
+    pwd:'Password'
+  };
+  const fields = ['firstname','lastname','dob','aadhaar','dept','prog','roll','year','email','phone','pin','addr','pwd'];
+  grid.innerHTML = fields.map(k => {
+    const el = getEl('f_'+k);
+    let val = el ? (el.tagName==='SELECT' ? (el.options[el.selectedIndex]||{}).text : el.value) : '';
+    if(k==='pwd') val = val ? '••••••••' : '';
+    const st = fieldState[k] || (val ? 'ok' : 'idle');
+    const dot = st==='ok' ? '#1A6B3A' : st==='err' ? '#C0392B' : '#C9A84C';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .6rem;background:var(--cream);border-radius:6px;font-size:13px;">
+      <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:11px;min-width:130px">${labels[k]||k}</span>
+      <span style="font-weight:500;color:var(--text-primary);text-align:right;flex:1;padding:0 8px">${val||'—'}</span>
+      <span style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0;margin-left:10px"></span>
+    </div>`;
+  }).join('');
+
+  const reqKeys = Object.keys(VALIDATORS).filter(k => !VALIDATORS[k].optional);
+  const total = reqKeys.length;
+  const ok = reqKeys.filter(k => fieldState[k]==='ok').length;
+  getEl('review-summary').innerHTML = `<strong>${ok}</strong> of <strong>${total}</strong> required fields passed validation. ${ok===total
+    ? '<span style="color:var(--green)">All fields validated. Ready for submission.</span>'
+    : '<span style="color:var(--red)">Some fields are incomplete or invalid. Please go back and correct them.</span>'}`;
+}
+
+/* =====================================================
+   SUBMIT
+   ===================================================== */
+function submitForm(){
+  const consent = getEl('f_consent');
+  if(!consent || !consent.checked){ showToast('Please accept the consent declaration.','error'); return; }
+  const req = Object.keys(VALIDATORS).filter(k => !VALIDATORS[k].optional);
+  const allOk = req.every(k => fieldState[k]==='ok');
+  if(!allOk){ showToast('Validation incomplete. Please review all fields.','error'); return; }
+  const card = getEl('form-card');
+  card.innerHTML = `<div style="padding:3rem 2rem;text-align:center">
+    <div style="width:60px;height:60px;border-radius:50%;background:var(--gold-pale);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--gold-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div style="font-family:var(--font-display);font-size:2rem;font-weight:600;color:var(--navy);margin-bottom:.5rem">Registration Submitted</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.7">All required fields passed validation. Your registration has been recorded. A confirmation will be sent to your university email.</div>
+    <div style="display:inline-block;padding:.5rem 1.2rem;background:var(--gold-pale);border:1px solid rgba(201,168,76,.4);border-radius:var(--r);font-family:var(--font-mono);font-size:12px;color:var(--gold-deep)">
+      REG-ID: JSSN-${Math.random().toString(36).substr(2,8).toUpperCase()}
+    </div>
+  </div>`;
+  showToast('Registration successful! Your details have been submitted.','success');
+}
+
+/* =====================================================
+   TOAST
+   ===================================================== */
+function showToast(msg, type=''){
+  const t = getEl('toast');
+  const d = document.createElement('div');
+  d.className = 'toast-msg ' + type;
+  d.textContent = msg;
+  t.appendChild(d);
+  requestAnimationFrame(() => { d.classList.add('show'); });
+  setTimeout(() => { d.classList.remove('show'); setTimeout(() => d.remove(), 300); }, 3200);
+}
+
+/* =====================================================
+   SETUP
+   ===================================================== */
+/* =====================================================
+   PASSWORD VISIBILITY TOGGLE
+   ===================================================== */
+function togglePwd(inputId, btnId){
+  const inp = getEl(inputId);
+  if(!inp) return;
+  const isHidden = inp.type === 'password';
+  inp.type = isHidden ? 'text' : 'password';
+  const icon = getEl(btnId);
+  if(icon){
+    // Eye-slash when visible; eye when hidden
+    icon.innerHTML = isHidden
+      ? `<svg id="${btnId}_icon" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg id="${btnId}_icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  }
+}
+
+/* =====================================================
+   SPINNER HELPERS
+   ===================================================== */
+function showSpinner(){
+  const l = getEl('page-loader');
+  if(l){ l.classList.remove('hidden'); }
+}
+function hideSpinner(){
+  const l = getEl('page-loader');
+  if(l){ l.classList.add('hidden'); }
+}
+
+function setupListeners(){
+  const textBinds = {
+    f_firstname:'firstname', f_lastname:'lastname',
+    f_prev:'prev',
+    f_email:'email', f_phone:'phone', f_pin:'pin', f_addr:'addr',
+    f_cpwd:'cpwd', f_hint:'hint'
+  };
+  Object.entries(textBinds).forEach(([id, key]) => {
+    const el = getEl(id);
+    if(el) el.addEventListener('input', () => validate(key));
+  });
+
+  getEl('f_aadhaar').addEventListener('input', formatAadhaar);
+  getEl('f_dob').addEventListener('input', formatDOB);
+  getEl('f_roll').addEventListener('input', formatRoll);
+  getEl('f_pwd').addEventListener('input', updatePasswordStrength);
+
+  getEl('f_gender').addEventListener('change', () => {
+    fieldState['gender'] = getEl('f_gender').value ? 'ok' : 'idle';
+    updateScore();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupListeners();
+  updateFieldMonitor();
+  updateScore();
+
+  // Populate regex hints
+  Object.keys(VALIDATORS).forEach(key => {
+    const frEl = getEl('fr_' + key);
+    if(frEl) frEl.textContent = 'Pattern: ' + VALIDATORS[key].pattern;
+  });
+
+  // Hide page loader once content is ready
+  hideSpinner();
+});
+
+window.goStep = goStep;
+window.nextStep = nextStep;
+window.prevStep = prevStep;
+window.submitForm = submitForm;
+window.onDeptChange = onDeptChange;
+window.togglePwd = togglePwd;
+</script>
+</body>
+</html>
