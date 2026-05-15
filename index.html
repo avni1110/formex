@@ -1056,6 +1056,20 @@ function validate(key){
     setFieldState(key, match ? 'ok' : 'err');
     return;
   }
+  if(key === 'dob'){
+    // First check format via existing regex
+    if(!v.re.test(val)){ setFieldState(key, 'err'); return; }
+    // --- ADDED: real calendar validation ---
+    const parts = val.split('/');
+    const dd = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1], 10);
+    const yyyy = parseInt(parts[2], 10);
+    const isLeap = (yyyy % 4 === 0 && yyyy % 100 !== 0) || (yyyy % 400 === 0);
+    const maxDays = [0,31,isLeap?29:28,31,30,31,30,31,31,30,31,30,31][mm];
+    setFieldState(key, dd <= maxDays ? 'ok' : 'err');
+    // --- END ADDED ---
+    return;
+  }
   if(v.re){
     setFieldState(key, v.re.test(val) ? 'ok' : 'err');
   }
